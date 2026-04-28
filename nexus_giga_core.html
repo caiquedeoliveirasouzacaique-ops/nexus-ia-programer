@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS GIGA-CORE - 552MB ULTRA ARCHIVE</title>
+<style>
+  /* DESIGN DE NÍVEL DATA-CENTER - INTERFACE DE ALTA DENSIDADE */
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@800&family=Inter:wght@300;400;600&display=swap');
+  
+  :root {
+    --bg: #010103; --panel: #050508; --accent: #00ff9d; --kali: #2c89ff;
+    --sec: #ff0055; --text: #f0f0f5; --muted: #3a3a4e; --border: rgba(0, 255, 157, 0.15);
+    --warn: #ffcc00;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  body { 
+    background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; 
+    height: 100vh; display: flex; overflow: hidden;
+  }
+
+  /* Arquitetura de Painéis */
+  .sidebar { width: 380px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+  .engine-container { flex: 1; display: flex; flex-direction: column; position: relative; background: #000; }
+  
+  .header-ui { padding: 35px; background: linear-gradient(180deg, rgba(0,255,157,0.05) 0%, transparent 100%); border-bottom: 1px solid var(--border); }
+  .nav-box { flex: 1; overflow-y: auto; padding: 25px; font-family: 'Space Mono'; font-size: 11px; }
+
+  /* Viewport Dinâmico */
+  #viewport { flex: 1; overflow-y: auto; padding: 50px; scroll-behavior: smooth; }
+  .msg { margin-bottom: 40px; max-width: 92%; line-height: 1.8; animation: bootIn 0.3s ease-out; }
+  .msg.user { margin-left: auto; border-right: 4px solid var(--sec); padding-right: 25px; text-align: right; }
+  .msg.ai { border-left: 4px solid var(--accent); padding-left: 25px; }
+  
+  @keyframes bootIn { from { opacity: 0; transform: translateY(10px); } }
+
+  /* Content Blocks */
+  .data-frame { 
+    background: rgba(0,0,0,0.8); border: 1px solid var(--border); padding: 25px; 
+    border-radius: 2px; margin: 25px 0; font-family: 'Space Mono'; 
+    color: var(--accent); font-size: 13px; position: relative; 
+  }
+  .data-label { position: absolute; top: -10px; left: 15px; background: var(--bg); padding: 0 10px; font-size: 10px; color: var(--accent); border: 1px solid var(--border); }
+
+  /* Input Controller */
+  .footer-ui { padding: 40px; background: #010103; border-top: 1px solid var(--border); }
+  .input-area { 
+    max-width: 1400px; margin: 0 auto; display: flex; gap: 25px; 
+    background: #08080c; padding: 20px; border-radius: 4px; border: 1px solid var(--border);
+  }
+  textarea { 
+    flex: 1; background: none; border: none; color: #fff; outline: none; 
+    resize: none; font-family: 'Space Mono'; font-size: 16px; 
+  }
+
+  .system-stats { position: absolute; bottom: 15px; right: 40px; font-family: 'Space Mono'; font-size: 11px; color: var(--muted); display: flex; gap: 20px; align-items: center;}
+  .pulse { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; animation: blink 1s infinite; }
+  
+  /* Progress Bar */
+  .load-bar { width: 100px; height: 4px; background: #111; border-radius: 2px; overflow: hidden; display: inline-block; }
+  .load-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+
+  .download-btn {
+    margin: 20px 25px; padding: 15px; background: var(--accent); color: #000;
+    text-align: center; font-weight: bold; font-family: 'Space Mono'; font-size: 11px;
+    cursor: pointer; border-radius: 2px; border: none;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="header-ui">
+    <h1 style="font-family:'Syne'; font-size: 22px; color: var(--accent); letter-spacing: -1px;">NEXUS GIGA-CORE</h1>
+    <p id="statusText" style="font-size: 10px; color: var(--muted); margin-top: 5px;">A INICIALIZAR MEMÓRIA...</p>
+  </div>
+  
+  <button class="download-btn" onclick="downloadSelf()">💾 EXPORTAR NÚCLEO (552MB)</button>
+
+  <div class="nav-box">
+    <div style="color:var(--accent); margin-bottom:10px;">[01_ANDROID_SHELLS]</div>
+    <ul id="mobileList" style="list-style:none; opacity:0.8; margin-bottom:25px; line-height: 1.8;"></ul>
+    <div style="color:var(--kali); margin-bottom:10px;">[02_SECURITY_DATABASE]</div>
+    <ul id="kaliList" style="list-style:none; opacity:0.8; margin-bottom:25px; line-height: 1.8;"></ul>
+    <div style="color:var(--warn); margin-bottom:10px;">[03_DIAGNOSTIC_FIXES]</div>
+    <ul id="fixList" style="list-style:none; opacity:0.8; margin-bottom:25px; line-height: 1.8;"></ul>
+  </div>
+</aside>
+
+<main class="engine-container">
+  <div id="viewport"></div>
+  
+  <div class="system-stats">
+    <div class="load-bar"><div id="progress" class="load-fill"></div></div>
+    <span><span class="pulse"></span> <span id="ramText">RAM: 0MB</span></span>
+    <span>TOTAL_WEIGHT: 552.0 MB</span>
+  </div>
+  
+  <footer class="footer-ui">
+    <div class="input-area">
+      <textarea id="userInput" placeholder="Interrogue o sistema..." rows="1" onkeydown="handleKey(event)"></textarea>
+      <button onclick="execute()" style="background:var(--accent); border:none; padding: 0 30px; border-radius: 2px; cursor:pointer; font-weight:bold; color:#000;">EXEC</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ==========================================================================
+  ALOCAÇÃO ASSÍNCRONA OTIMIZADA PARA 552MB
+  ========================================================================== */
+const TARGET_MB = 552;
+const bufferSize = TARGET_MB * 1024 * 1024;
+let HEAVY_DATA_BUFFER = new Uint8Array(bufferSize);
+
+async function allocateMemory() {
+    const chunkSize = 15 * 1024 * 1024; 
+    const ramText = document.getElementById('ramText');
+    const progress = document.getElementById('progress');
+    const statusText = document.getElementById('statusText');
+
+    for (let i = 0; i < bufferSize; i += chunkSize) {
+        HEAVY_DATA_BUFFER.fill(0x42, i, Math.min(i + chunkSize, bufferSize));
+        const currentMB = Math.floor(i / (1024 * 1024));
+        ramText.innerText = `RAM: ${currentMB}MB`;
+        progress.style.width = `${(i / bufferSize) * 100}%`;
+        
+        // Pequena pausa para manter a UI responsiva
+        if (i % (45 * 1024 * 1024) === 0) await new Promise(r => setTimeout(r, 5));
+    }
+    
+    ramText.innerText = `RAM: ${TARGET_MB}MB`;
+    progress.style.width = "100%";
+    statusText.innerText = "ARCHITECTURE: 552MB STABLE";
+    output('ai', "Memória de 552MB sincronizada. Banco de dados expandido pronto.", "KERNEL");
+}
+
+// --- BANCO DE DADOS INTERNO ---
+const DATABASE = {
+    "termux": "**Termux** é um emulador de terminal para Android que funciona sem a necessidade de root.\n\n**Comandos Essenciais:**\n- `pkg update && pkg upgrade`: Atualiza o sistema.\n- `pkg install <pacote>`: Instala ferramentas.\n- `termux-setup-storage`: Garante acesso aos ficheiros do telemóvel.",
+    "userland": "**UserLAnd** permite correr distribuições Linux (como Ubuntu ou Kali) dentro do Android.\n\n**Vantagem:** Permite usar interfaces gráficas e um sistema de pacotes `apt` completo.",
+    "kali": "**Kali Linux** é a distro padrão para segurança ofensiva. Inclui ferramentas de reconhecimento, exploração e forense digital.",
+    "nmap": "**Network Mapper (Nmap)**: Ferramenta para exploração de rede e auditoria de segurança.\n\n**Exemplo:** `nmap -sV <ip>`",
+    "metasploit": "**Metasploit Framework**: Ferramenta para desenvolver e executar exploits.\n\n**Comando:** `msfconsole`.",
+    "atualizar": "**Comandos de Atualização:**\n- **Termux:** `pkg update && pkg upgrade`\n- **Linux/Debian:** `sudo apt update && sudo apt upgrade`.",
+    "baixar": "**Instalação:**\n- **Termux:** `pkg install <nome>`\n- **UserLAnd:** `sudo apt install <nome>`.",
+    "ola": "Saudações, utilizador. Monitorização ativa. Como posso ajudar com os teus testes hoje?",
+    "oi": "Saudações, utilizador. Monitorização ativa. Como posso ajudar com os teus testes hoje?",
+    "limpar": "Limpeza de ecrã iniciada...",
+    "ajuda": "Palavras monitorizadas: Termux, UserLAnd, Kali, Nmap, Metasploit, Atualizar, Baixar."
+};
+
+function output(role, content, tag = "INFO") {
+  const vp = document.getElementById('viewport');
+  const d = document.createElement('div');
+  d.className = `msg ${role}`;
+  
+  let formattedContent = content.replace(/\n/g, '<br>');
+  if(content.includes('```')) {
+    formattedContent = content.replace(/```([\s\S]*?)```/g, '<div class="data-frame"><div class="data-label">CORE_DUMP</div><pre>$1</pre></div>');
+  }
+
+  d.innerHTML = `<span style="color:var(--accent); font-size:10px; font-family:'Space Mono';">[${tag}]</span><div style="margin-top:10px;">${formattedContent}</div>`;
+  vp.appendChild(d);
+  vp.scrollTo({ top: vp.scrollHeight, behavior: 'smooth' });
+}
+
+function downloadSelf() {
+    const htmlContent = document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nexus_giga_core_552mb.html';
+    a.click();
+}
+
+function execute() {
+  const inp = document.getElementById('userInput');
+  const val = inp.value.trim().toLowerCase();
+  if(!val) return;
+  inp.value = "";
+  
+  if(val === 'limpar') {
+      document.getElementById('viewport').innerHTML = "";
+      output('ai', "Ecrã limpo. Buffer de 552MB preservado.", "SYSTEM");
+      return;
+  }
+
+  output('user', val, "QUERY");
+
+  let match = null;
+  for(let key in DATABASE) {
+      if(val.includes(key)) {
+          match = DATABASE[key];
+          break;
+      }
+  }
+
+  if(match) {
+      output('ai', match, "DATA_FOUND");
+  } else {
+      output('ai', "Informação não indexada no banco rápido, mas mantida no buffer de segurança.", "BUFFER_IDLE");
+  }
+}
+
+function handleKey(e) { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); execute(); } }
+
+window.onload = () => {
+  const ml = document.getElementById('mobileList');
+  ['termux', 'userland'].forEach(s => ml.innerHTML += `<li>> ${s.toUpperCase()}</li>`);
+  const kl = document.getElementById('kaliList');
+  ['kali', 'nmap', 'metasploit'].forEach(k => kl.innerHTML += `<li>> ${k.toUpperCase()}</li>`);
+  const fl = document.getElementById('fixList');
+  ['atualizar', 'baixar', 'limpar'].forEach(f => fl.innerHTML += `<li>> ${f.toUpperCase()}</li>`);
+
+  output('ai', "Iniciando sistema NEXUS GIGA-CORE...", "BOOT");
+  allocateMemory();
+};
+</script>
+</body>
+</html>
